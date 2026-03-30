@@ -7,7 +7,7 @@ class AppRouter {
         path: '/',
 
         builder: (BuildContext context, GoRouterState state) {
-          return const SplashPage();
+          return const DiscoverPage();
         },
         // routes: <RouteBase>[
         //   GoRoute(

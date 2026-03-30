@@ -1,1 +1,1 @@
-export 'onboarding-splash/orboarding_export.dart';
+export 'descover-installed-app/discover_export.dart';
