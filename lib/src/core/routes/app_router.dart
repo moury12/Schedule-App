@@ -9,14 +9,14 @@ class AppRouter {
         builder: (BuildContext context, GoRouterState state) {
           return const DiscoverPage();
         },
-        // routes: <RouteBase>[
-        //   GoRoute(
-        //     path: 'details',
-        //     builder: (BuildContext context, GoRouterState state) {
-        //       return const DetailsScreen();
-        //     },
-        //   ),
-        // ],
+      ),
+      GoRoute(
+        path: RoutesPath.scheduleCreationPath,
+
+        builder: (BuildContext context, GoRouterState state) {
+          final AppInfo app = state.extra as AppInfo;
+          return ScheduleCreationPage(app: app);
+        },
       ),
     ],
   );

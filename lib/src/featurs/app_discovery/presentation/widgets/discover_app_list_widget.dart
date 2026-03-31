@@ -26,24 +26,7 @@ class DiscoverAppList extends StatelessWidget {
             separatorBuilder: (context, index) => const Divider(height: 1),
             itemBuilder: (context, index) {
               final app = state.filteredApps[index];
-              return ListTile(
-                leading: app.icon != null
-                    ? Image.memory(app.icon!, width: 40, height: 40)
-                    : const Icon(Icons.apps, size: 40),
-                title: Text(
-                  app.name,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                subtitle: Text(
-                  app.packageName,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.kTextColor.withValues(alpha: 0.6),
-                  ),
-                ),
-                onTap: () {
-                  // TODO: Handle app selection
-                },
-              );
+              return AppItemWidget(app: app);
             },
           );
         }

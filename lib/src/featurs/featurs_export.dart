@@ -1,1 +1,2 @@
-export 'descover-installed-app/discover_export.dart';
+export 'app_discovery/discover_export.dart';
+export 'schedule/schedule_export.dart';

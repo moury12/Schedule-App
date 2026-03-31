@@ -7,5 +7,10 @@ Future<void> init() async {
   //! Features - Discover Installed App
   // Bloc
   sl.registerFactory(() => DiscoverInstalledAppBloc());
+
+  //! Features - Schedule Creation
+  // Bloc
+  sl.registerFactory(() => ScheduleCreationBloc());
 }
+
 
