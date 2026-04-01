@@ -44,4 +44,8 @@ class ScheduleRepository {
       );
     }
   }
+
+  Future<void> deleteSchedule(String id) async {
+    await _scheduleBox.delete(id);
+  }
 }

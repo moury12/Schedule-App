@@ -13,4 +13,5 @@ Future<void> init() async {
   sl.registerLazySingleton<ScheduleRepository>(() => ScheduleRepository());
   // Bloc
   sl.registerFactory(() => ScheduleCreationBloc(sl<ScheduleRepository>()));
+  sl.registerFactory(() => ScheduleManagementBloc(sl<ScheduleRepository>()));
 }
