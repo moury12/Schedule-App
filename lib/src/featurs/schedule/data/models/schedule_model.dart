@@ -34,6 +34,18 @@ class ScheduleModel {
       createdAt: DateTime.now(),
     );
   }
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'appName': appName,
+      'packageName': packageName,
+      'scheduledTime': scheduledTime
+          .toIso8601String(), // DateTime কে String বানাতে হয়
+      'label': label,
+      'isActive': isActive,
+      'createdAt': createdAt.toIso8601String(),
+    };
+  }
 
   // for cancel
   ScheduleModel copyWith({bool? isActive}) {

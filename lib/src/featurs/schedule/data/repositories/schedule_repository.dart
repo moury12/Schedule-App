@@ -21,4 +21,27 @@ class ScheduleRepository {
   Future<void> saveSchedule(ScheduleModel schedule) async {
     await _scheduleBox.put(schedule.id, schedule);
   }
+
+  List<ScheduleModel> getActiveSchedules() {
+    return _scheduleBox.values.where((s) => s.isActive).toList()
+      ..sort((a, b) => a.scheduledTime.compareTo(b.scheduledTime));
+  }
+
+  Future<void> cancelSchedule(String id) async {
+    final schedule = _scheduleBox.get(id);
+    if (schedule != null) {
+      await _scheduleBox.put(
+        id,
+        ScheduleModel(
+          id: schedule.id,
+          appName: schedule.appName,
+          packageName: schedule.packageName,
+          scheduledTime: schedule.scheduledTime,
+          label: schedule.label,
+          isActive: false,
+          createdAt: schedule.createdAt,
+        ),
+      );
+    }
+  }
 }

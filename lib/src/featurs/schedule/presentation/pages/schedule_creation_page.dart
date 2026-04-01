@@ -13,21 +13,20 @@ class ScheduleCreationPage extends StatelessWidget {
         body: BlocConsumer<ScheduleCreationBloc, ScheduleCreationState>(
           listener: (context, state) {
             if (state is ScheduleCreated) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("Schedule Created Successfully")),
-              );
+              AppSnackBar.showSuccess(context, "Schedule Created Successfully");
               context.pop();
             } else if (state is ScheduleCreationError) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(state.message)));
+              AppSnackBar.showError(context, state.message);
             }
           },
           builder: (context, state) {
             final bloc = context.read<ScheduleCreationBloc>();
-            final initialState = state is ScheduleCreationInitial
-                ? state
-                : ScheduleCreationInitial();
+            final formState = switch (state) {
+              ScheduleCreationInitial() => state,
+              ScheduleCreationError() => state.previousState,
+              _ => ScheduleCreationInitial(),
+            };
+            final isLoading = state is ScheduleCreating;
 
             return Padding(
               padding: AppPadding.getPadding12H(context),
@@ -39,14 +38,14 @@ class ScheduleCreationPage extends StatelessWidget {
 
                     CustomDatePicker(
                       title: "Select Date",
-                      value: initialState.date,
+                      value: formState.date,
                       isRequired: true,
                       onChanged: (date) => bloc.add(ScheduleDateChanged(date)),
                     ),
 
                     CustomTimePicker(
                       title: "Select Time",
-                      value: initialState.time,
+                      value: formState.time,
                       isRequired: true,
                       onChanged: (time) => bloc.add(ScheduleTimeChanged(time)),
                     ),
@@ -71,10 +70,8 @@ class ScheduleCreationPage extends StatelessWidget {
                         ),
                         Expanded(
                           child: CustomButton(
-                            text: state is ScheduleCreating
-                                ? "Creating..."
-                                : "Save Schedule",
-                            onPressed: state is ScheduleCreating
+                            text: isLoading ? "Creating..." : "Save Schedule",
+                            onPressed: isLoading
                                 ? () {}
                                 : () => bloc.add(SaveSchedule(app)),
                           ),

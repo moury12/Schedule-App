@@ -9,8 +9,8 @@ Future<void> init() async {
   sl.registerFactory(() => DiscoverInstalledAppBloc());
 
   //! Features - Schedule Creation
+  // Repository
+  sl.registerLazySingleton<ScheduleRepository>(() => ScheduleRepository());
   // Bloc
-  sl.registerFactory(() => ScheduleCreationBloc());
+  sl.registerFactory(() => ScheduleCreationBloc(sl<ScheduleRepository>()));
 }
-
-
