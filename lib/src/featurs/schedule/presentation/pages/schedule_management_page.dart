@@ -22,34 +22,19 @@ class ScheduleManagementPage extends StatelessWidget {
             if (state is ScheduleManagementLoading) {
               return const Center(child: CircularProgressIndicator());
             }
+ final schedules = switch (state) {
+              ScheduleManagementLoaded() => state.schedules,
+              ScheduleManagementError() => state.previousSchedules,
+              _ => <ScheduleModel>[],
+            };
+            final isActionLoading = state is ScheduleManagementLoaded
+                ? state.isActionLoading
+                : false;
 
-            if (state is ScheduleManagementLoaded) {
-              if (state.schedules.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.calendar_today_outlined,
-                        size: 64,
-                        color: Colors.grey.withValues(alpha: 0.5),
-                      ),
-                      const SizedBox(height: 16),
-                      const CustomText(
-                        "No active schedules found",
-                        fontSize: 18,
-                        color: Colors.grey,
-                      ),
-                      const SizedBox(height: 8),
-                      const CustomText(
-                        "Tap the + button to create one",
-                        fontSize: 14,
-                        color: Colors.grey,
-                      ),
-                    ],
-                  ),
-                );
-              }
+            if (schedules.isEmpty) {
+              return _buildEmptyState();
+            }
+            
 
               return ListView.separated(
                 padding: const EdgeInsets.all(16),
@@ -83,7 +68,32 @@ class ScheduleManagementPage extends StatelessWidget {
       ),
     );
   }
-
+Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.calendar_today_outlined,
+            size: 64,
+            color: Colors.grey.withValues(alpha: 0.5),
+          ),
+          const SizedBox(height: 16),
+          const CustomText(
+            'No active schedules found',
+            fontSize: 18,
+            color: Colors.grey,
+          ),
+          const SizedBox(height: 8),
+          const CustomText(
+            'Tap the + button to create one',
+            fontSize: 14,
+            color: Colors.grey,
+          ),
+        ],
+      ),
+    );
+  }
   void _showDeleteDialog(BuildContext context, String scheduleId) {
     showDialog(
       context: context,

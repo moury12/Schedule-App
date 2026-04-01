@@ -8,10 +8,12 @@ class ScheduleManagementLoading extends ScheduleManagementState {}
 
 class ScheduleManagementLoaded extends ScheduleManagementState {
   final List<ScheduleModel> schedules;
-  ScheduleManagementLoaded(this.schedules);
+  final bool isActionLoading;
+  ScheduleManagementLoaded(this.schedules, {this.isActionLoading = false});
 }
 
-class ScheduleManagementError extends ScheduleManagementState {
+final class ScheduleManagementError extends ScheduleManagementState {
   final String message;
-  ScheduleManagementError(this.message);
+  final List<ScheduleModel> previousSchedules;
+  ScheduleManagementError(this.message, {this.previousSchedules = const []});
 }
