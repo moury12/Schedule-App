@@ -18,31 +18,35 @@ class ScheduleItemCard extends StatelessWidget {
     final next = schedule.scheduledTime;
     final diff = next.difference(now);
 
-    if (diff.isNegative) return "Passed";
+    if (diff.isNegative) return 'Passed';
 
     final days = diff.inDays;
     final hours = diff.inHours % 24;
     final minutes = diff.inMinutes % 60;
 
-    String timeStr = "";
-    if (days > 0) timeStr += "${days}d ";
-    if (hours > 0) timeStr += "${hours}h ";
-    timeStr += "${minutes}m";
+    final parts = <String>[];
+    if (days > 0) parts.add('${days}d');
+    if (hours > 0) parts.add('${hours}h');
+    parts.add('${minutes}m');
 
-    final isToday = next.year == now.year &&
-        next.month == now.month &&
-        next.day == now.day;
-    final isTomorrow = next.year == now.year &&
-        next.month == now.month &&
-        next.day == now.day + 1;
+    final tomorrow = now.add(const Duration(days: 1));
 
-    String dateStr = isToday
-        ? "Today"
+    final isToday =
+        next.year == now.year && next.month == now.month && next.day == now.day;
+
+    // ✅ isTomorrow সঠিকভাবে check করো
+    final isTomorrow =
+        next.year == tomorrow.year &&
+        next.month == tomorrow.month &&
+        next.day == tomorrow.day;
+
+    final dateStr = isToday
+        ? 'Today'
         : isTomorrow
-            ? "Tomorrow"
-            : DateFormat('MMM dd').format(next);
+        ? 'Tomorrow'
+        : DateFormat('MMM dd').format(next);
 
-    return "Next: $dateStr, ${DateFormat('h:mm a').format(next)} ($timeStr)";
+    return 'Next: $dateStr, ${DateFormat('h:mm a').format(next)} (${parts.join(' ')})';
   }
 
   @override
@@ -55,13 +59,18 @@ class ScheduleItemCard extends StatelessWidget {
         border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
       ),
       child: Column(
+        spacing: 6,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header: Emoji + App Name
           Row(
+            spacing: 6,
             children: [
-              const Text("🕒", style: TextStyle(fontSize: 20)), // Placeholder emoji
-              const SizedBox(width: 8),
+              const Text(
+                '📱',
+                style: TextStyle(fontSize: 20),
+              ), // Placeholder emoji
+
               Expanded(
                 child: CustomText(
                   schedule.appName,
@@ -71,7 +80,6 @@ class ScheduleItemCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
 
           // Scheduling frequency
           CustomText(
@@ -79,13 +87,13 @@ class ScheduleItemCard extends StatelessWidget {
             fontSize: 14,
             color: Colors.grey.shade600,
           ),
-          const SizedBox(height: 4),
 
           // Next execution info
           Row(
+            spacing: 6,
             children: [
               const Text("⏰", style: TextStyle(fontSize: 14)),
-              const SizedBox(width: 4),
+
               Expanded(
                 child: CustomText(
                   _getNextExecutionInfo(),
@@ -96,17 +104,33 @@ class ScheduleItemCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          if (schedule.label.isNotEmpty) ...[
+            Row(
+              spacing: 6,
+              children: [
+                const Text('📝', style: TextStyle(fontSize: 14)),
+
+                Expanded(
+                  child: CustomText(
+                    schedule.label,
+                    fontSize: 13,
+                    color: Colors.grey.shade600,
+                  ),
+                ),
+              ],
+            ),
+          ],
 
           // Action Buttons
           Row(
+            spacing: 6,
             children: [
               _ActionButton(
                 label: "Edit",
                 onTap: onCancel,
                 color: Colors.blue.shade700,
               ),
-              const SizedBox(width: 12),
+
               _ActionButton(
                 label: "Delete",
                 onTap: onDelete,

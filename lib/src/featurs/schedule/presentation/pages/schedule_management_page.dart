@@ -6,12 +6,10 @@ class ScheduleManagementPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => sl<ScheduleManagementBloc>()..add(LoadActiveSchedules()),
+      create: (context) =>
+          sl<ScheduleManagementBloc>()..add(LoadActiveSchedules()),
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text("My Schedules"),
-          centerTitle: true,
-        ),
+        appBar: AppBar(title: const Text("My Schedules"), centerTitle: true),
         body: BlocConsumer<ScheduleManagementBloc, ScheduleManagementState>(
           listener: (context, state) {
             if (state is ScheduleManagementError) {
@@ -22,7 +20,7 @@ class ScheduleManagementPage extends StatelessWidget {
             if (state is ScheduleManagementLoading) {
               return const Center(child: CircularProgressIndicator());
             }
- final schedules = switch (state) {
+            final schedules = switch (state) {
               ScheduleManagementLoaded() => state.schedules,
               ScheduleManagementError() => state.previousSchedules,
               _ => <ScheduleModel>[],
@@ -31,117 +29,71 @@ class ScheduleManagementPage extends StatelessWidget {
                 ? state.isActionLoading
                 : false;
 
-            if (schedules.isEmpty) {
-              return _buildEmptyState();
-            }
-            
+            return Stack(
+              children: [
+                RefreshIndicator(
+                  onRefresh: () => refreshScheduleList(context),
+                  child: CustomScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      if (schedules.isEmpty)
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: buildEmptyState(),
+                        )
+                      else
+                        SliverPadding(
+                          padding: AppPadding.getPadding12H(context),
+                          sliver: SliverList.separated(
+                            itemCount: schedules.length,
+                            itemBuilder: (context, index) {
+                              final schedule = schedules[index];
+                              return ScheduleItemCard(
+                                schedule: schedule,
+                                onCancel: () =>
+                                    showCancelDialog(context, schedule.id),
+                                onDelete: () =>
+                                    showDeleteDialog(context, schedule.id),
+                              );
+                            },
+                            separatorBuilder: (context, index) =>
+                                const SizedBox(height: 7),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
 
-              return ListView.separated(
-                padding: const EdgeInsets.all(16),
-                itemCount: state.schedules.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  final schedule = state.schedules[index];
-                  return ScheduleItemCard(
-                    schedule: schedule,
-                    onCancel: () {
-                      _showCancelDialog(context, schedule.id);
-                    },
-                    onDelete: () {
-                      _showDeleteDialog(context, schedule.id);
-                    },
-                  );
-                },
-              );
-            }
-
-            return const SizedBox.shrink();
+                if (isActionLoading)
+                  const Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: LinearProgressIndicator(),
+                  ),
+              ],
+            );
           },
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () {
+        floatingActionButton: GestureDetector(
+          onTap: () {
             context.push(RoutesPath.discoverPath);
           },
-          label: const Text("New Schedule"),
-          icon: const Icon(Icons.add),
-        ),
-      ),
-    );
-  }
-Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.calendar_today_outlined,
-            size: 64,
-            color: Colors.grey.withValues(alpha: 0.5),
-          ),
-          const SizedBox(height: 16),
-          const CustomText(
-            'No active schedules found',
-            fontSize: 18,
-            color: Colors.grey,
-          ),
-          const SizedBox(height: 8),
-          const CustomText(
-            'Tap the + button to create one',
-            fontSize: 14,
-            color: Colors.grey,
-          ),
-        ],
-      ),
-    );
-  }
-  void _showDeleteDialog(BuildContext context, String scheduleId) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text("Delete Schedule"),
-        content: const Text("Are you sure you want to permanently delete this schedule?"),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text("Cancel"),
-          ),
-          TextButton(
-            onPressed: () {
-              context.read<ScheduleManagementBloc>().add(
-                DeleteSchedule(scheduleId),
-              );
-              Navigator.pop(dialogContext);
-              AppSnackBar.showSuccess(context, "Schedule deleted successfully");
-            },
-            child: const Text("Delete permanently", style: TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
-    );
-  }
 
-  void _showCancelDialog(BuildContext context, String scheduleId) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text("Cancel Schedule"),
-        content: const Text("Are you sure you want to cancel this schedule?"),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text("No"),
+          child: Container(
+            padding: AppPadding.getPadding10(context),
+            margin: AppPadding.getPadding10(context),
+
+            decoration: BoxDecoration(
+              color: AppColors.kSecondaryColor,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [const Icon(Icons.add), const Text("New Schedule")],
+            ),
           ),
-          TextButton(
-            onPressed: () {
-              context.read<ScheduleManagementBloc>().add(
-                CancelScheduleExecution(scheduleId),
-              );
-              Navigator.pop(dialogContext);
-              AppSnackBar.showSuccess(context, "Schedule cancelled successfully");
-            },
-            child: const Text("Yes, Cancel", style: TextStyle(color: Colors.red)),
-          ),
-        ],
+        ),
       ),
     );
   }
