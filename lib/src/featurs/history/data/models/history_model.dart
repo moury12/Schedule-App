@@ -51,4 +51,14 @@ class HistoryModel {
       note: errorMessage,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'scheduleId': scheduleId,
+    'appName': appName,
+    'packageName': packageName,
+    'scheduledTime': scheduledTime.toIso8601String(),
+    'executedAt': executedAt.toIso8601String(),
+    'wasSuccessful': wasSuccessful,
+    'note': note,
+  };
 }

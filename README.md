@@ -16,6 +16,11 @@ HiveBoxes.schedules কল করার সময় ডার্ট (Dart) শু�
 * withUpdatedState - একটা helper function, যেটা
 পুরোনো state নিয়ে তার ভিতরের নির্দিষ্ট মান আপডেট করে নতুন state return করে
 
+* The Isolate Concept - অ্যান্ড্রয়েড অ্যালার্ম ম্যানেজার ব্যাকগ্রাউন্ডে কাজ করে . তাই ফাংশনটি ক্লাসের বাইরে (Top-level) .Global রাখলে সিস্টেম খুব সহজেই একে খুঁজে বের করতে পারে 
+ব্যাকগ্রাউন্ড টাস্ক মেইন অ্যাপের সাথে মেমোরি শেয়ার করে না . এটি সম্পূর্ণ আলাদা একটি থ্রেড বা "Isolate"-এ চলে।
+
+* @pragma('vm:entry-point') এর কাজ কী - এই ট্যাগটি কম্পাইলারকে কড়া নির্দেশ দেয়— "এই ফাংশনটি কেউ ব্যবহার না করলেও একে ডিলিট করবে না, কারণ এটি বাইরে থেকে কল করা হবে।"অ্যাপ যখন Release Mode-এ বিল্ড হয়, তখন ডার্ট অব্যবহৃত কোডগুলো মেমোরি কমাতে ডিলিট করে দেয় (একে বলে Tree Shaking)।
+
 [Technical challenge you solved]
 * স্টেট লজিক - select time has a bug like when initially i give recent time they r showing an error :Please select a future time. so after that i change my time then try to save again still samee error showing 
 
