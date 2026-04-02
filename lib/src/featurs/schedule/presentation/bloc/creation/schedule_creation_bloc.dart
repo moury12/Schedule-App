@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:developer';
-
 import '../../../../../src_export.dart';
 
 part 'schedule_creation_event.dart';
@@ -60,11 +57,7 @@ class ScheduleCreationBloc
         );
 
         await _repository.saveSchedule(schedule);
-        log(
-          jsonEncode(
-            _repository.getActiveSchedules().map((s) => s.toJson()).toList(),
-          ),
-        );
+
         emit(ScheduleCreated());
       } catch (e) {
         emit(

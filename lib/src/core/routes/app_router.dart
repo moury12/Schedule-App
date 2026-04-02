@@ -22,6 +22,12 @@ class AppRouter {
           return ScheduleCreationPage(app: app);
         },
       ),
+      GoRoute(
+        path: RoutesPath.historyPath,
+        builder: (BuildContext context, GoRouterState state) {
+          return const HistoryPage();
+        },
+      ),
     ],
   );
 }

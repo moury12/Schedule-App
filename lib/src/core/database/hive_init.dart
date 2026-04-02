@@ -9,8 +9,9 @@ class HiveInit {
 
     // নিজে লেখা adapter register করো
     Hive.registerAdapter(ScheduleAdapter());
-    // Hive.registerAdapter(HistoryAdapter());
+    Hive.registerAdapter(HistoryAdapter());
 
     await Hive.openBox<ScheduleModel>(HiveBoxes.schedules);
+    await Hive.openBox<HistoryModel>(HiveBoxes.history);
   }
 }

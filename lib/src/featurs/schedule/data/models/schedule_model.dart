@@ -1,5 +1,8 @@
+// schedule_model.dart
+
 class ScheduleModel {
   final String id;
+  final int alarmId;
   final String appName;
   final String packageName;
   final DateTime scheduledTime;
@@ -9,6 +12,7 @@ class ScheduleModel {
 
   ScheduleModel({
     required this.id,
+    required this.alarmId,
     required this.appName,
     required this.packageName,
     required this.scheduledTime,
@@ -17,15 +21,16 @@ class ScheduleModel {
     required this.createdAt,
   });
 
-  //for new schedule
   factory ScheduleModel.create({
     required String appName,
     required String packageName,
     required DateTime scheduledTime,
     String label = '',
   }) {
+    final now = DateTime.now().millisecondsSinceEpoch;
     return ScheduleModel(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      id: now.toString(),
+      alarmId: now % 100000,
       appName: appName,
       packageName: packageName,
       scheduledTime: scheduledTime,
@@ -38,6 +43,7 @@ class ScheduleModel {
     return {
       'id': id,
       'appName': appName,
+      'alarmId': alarmId,
       'packageName': packageName,
       'scheduledTime': scheduledTime
           .toIso8601String(), // DateTime কে String বানাতে হয়
@@ -45,18 +51,5 @@ class ScheduleModel {
       'isActive': isActive,
       'createdAt': createdAt.toIso8601String(),
     };
-  }
-
-  // for cancel
-  ScheduleModel copyWith({bool? isActive}) {
-    return ScheduleModel(
-      id: id,
-      appName: appName,
-      packageName: packageName,
-      scheduledTime: scheduledTime,
-      label: label,
-      isActive: isActive ?? this.isActive,
-      createdAt: createdAt,
-    );
   }
 }

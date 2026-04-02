@@ -6,3 +6,4 @@ export 'widgets/widgets_export.dart';
 export 'enums/enums_export.dart';
 export 'routes/routes_export.dart';
 export 'database/database_export.dart';
+export 'service/service_export.dart';

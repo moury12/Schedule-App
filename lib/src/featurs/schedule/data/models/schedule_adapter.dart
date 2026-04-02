@@ -9,6 +9,7 @@ class ScheduleAdapter extends TypeAdapter<ScheduleModel> {
   @override
   void write(BinaryWriter writer, ScheduleModel obj) {
     writer.writeString(obj.id);
+    writer.writeInt(obj.alarmId);
     writer.writeString(obj.appName);
     writer.writeString(obj.packageName);
     writer.writeInt(obj.scheduledTime.millisecondsSinceEpoch);
@@ -22,6 +23,7 @@ class ScheduleAdapter extends TypeAdapter<ScheduleModel> {
   ScheduleModel read(BinaryReader reader) {
     return ScheduleModel(
       id: reader.readString(),
+      alarmId: reader.readInt(),
       appName: reader.readString(),
       packageName: reader.readString(),
       scheduledTime: DateTime.fromMillisecondsSinceEpoch(reader.readInt()),

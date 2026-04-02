@@ -9,7 +9,15 @@ class ScheduleManagementPage extends StatelessWidget {
       create: (context) =>
           sl<ScheduleManagementBloc>()..add(LoadActiveSchedules()),
       child: Scaffold(
-        appBar: AppBar(title: const Text("My Schedules"), centerTitle: true),
+        appBar: AppBar(
+          title: const Text("My Schedules"),
+          actions: [
+            IconButton(
+              onPressed: () => context.push(RoutesPath.historyPath),
+              icon: const Icon(Icons.history),
+            ),
+          ],
+        ),
         body: BlocConsumer<ScheduleManagementBloc, ScheduleManagementState>(
           listener: (context, state) {
             if (state is ScheduleManagementError) {
