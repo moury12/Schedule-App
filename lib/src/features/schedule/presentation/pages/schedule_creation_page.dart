@@ -15,6 +15,7 @@ class ScheduleCreationPage extends StatelessWidget {
             if (state is ScheduleCreated) {
               AppSnackBar.showSuccess(context, "Schedule Created Successfully");
               // refreshScheduleList(context);
+              context.read<ScheduleManagementBloc>().add(LoadActiveSchedules());
               context.go(RoutesPath.scheduleManagementPath);
             } else if (state is ScheduleCreationError) {
               AppSnackBar.showError(context, state.message);
