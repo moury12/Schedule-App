@@ -49,11 +49,22 @@ class ScheduleCreationBloc
       }
       emit(ScheduleCreating());
       try {
+        if (current.repeatType == RepeatType.custom &&
+            current.selectedDays.isEmpty) {
+          emit(
+            ScheduleCreationError('Please select at least one day', current),
+          );
+          return;
+        }
+
+        // Save এ repeatType ও selectedDays pass করো
         final schedule = ScheduleModel.create(
           appName: event.app.name,
           packageName: event.app.packageName,
           scheduledTime: scheduledTime,
           label: current.note,
+          repeatType: current.repeatType,
+          selectedDays: current.selectedDays,
         );
 
         await _repository.saveSchedule(schedule);
@@ -65,7 +76,28 @@ class ScheduleCreationBloc
         );
       }
     });
+    on<ScheduleRepeatTypeChanged>((event, emit) {
+      final current = _currentInitial;
+      if (current == null) return;
+      // custom না হলে selectedDays clear করো
+      _emitUpdated(
+        emit,
+        current.copyWith(
+          repeatType: event.repeatType,
+          selectedDays: event.repeatType == RepeatType.custom
+              ? current.selectedDays
+              : [],
+        ),
+      );
+    });
+
+    on<ScheduleSelectedDaysChanged>((event, emit) {
+      final current = _currentInitial;
+      if (current == null) return;
+      _emitUpdated(emit, current.copyWith(selectedDays: event.selectedDays));
+    });
   }
+
   void _emitUpdated(
     Emitter<ScheduleCreationState> emit,
     ScheduleCreationInitial updated,

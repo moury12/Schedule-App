@@ -21,3 +21,13 @@ class SaveSchedule extends ScheduleCreationEvent {
   final AppInfo app;
   SaveSchedule(this.app);
 }
+
+class ScheduleRepeatTypeChanged extends ScheduleCreationEvent {
+  final RepeatType repeatType;
+  ScheduleRepeatTypeChanged(this.repeatType);
+}
+
+class ScheduleSelectedDaysChanged extends ScheduleCreationEvent {
+  final List<int> selectedDays;
+  ScheduleSelectedDaysChanged(this.selectedDays);
+}

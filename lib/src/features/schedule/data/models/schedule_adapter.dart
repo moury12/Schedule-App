@@ -4,8 +4,8 @@ import '../../../../src_export.dart';
 class ScheduleAdapter extends TypeAdapter<ScheduleModel> {
   @override
   final int typeId = 0; // unique id, পরে change করবে না
+  // schedule_adapter.dart
 
-  // Object → Hive (save করার সময়)
   @override
   void write(BinaryWriter writer, ScheduleModel obj) {
     writer.writeString(obj.id);
@@ -16,9 +16,10 @@ class ScheduleAdapter extends TypeAdapter<ScheduleModel> {
     writer.writeString(obj.label);
     writer.writeBool(obj.isActive);
     writer.writeInt(obj.createdAt.millisecondsSinceEpoch);
+    writer.writeInt(obj.repeatType.index); // ← নতুন
+    writer.writeIntList(obj.selectedDays); // ← নতুন
   }
 
-  // Hive → Object (read করার সময়)
   @override
   ScheduleModel read(BinaryReader reader) {
     return ScheduleModel(
@@ -30,6 +31,8 @@ class ScheduleAdapter extends TypeAdapter<ScheduleModel> {
       label: reader.readString(),
       isActive: reader.readBool(),
       createdAt: DateTime.fromMillisecondsSinceEpoch(reader.readInt()),
+      repeatType: RepeatType.values[reader.readInt()], // ← নতুন
+      selectedDays: reader.readIntList(), // ← নতুন
     );
   }
 }

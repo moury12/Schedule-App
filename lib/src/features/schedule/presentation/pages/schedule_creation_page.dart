@@ -14,7 +14,8 @@ class ScheduleCreationPage extends StatelessWidget {
           listener: (context, state) {
             if (state is ScheduleCreated) {
               AppSnackBar.showSuccess(context, "Schedule Created Successfully");
-              context.pop();
+              // refreshScheduleList(context);
+              context.go(RoutesPath.scheduleManagementPath);
             } else if (state is ScheduleCreationError) {
               AppSnackBar.showError(context, state.message);
             }
@@ -36,12 +37,29 @@ class ScheduleCreationPage extends StatelessWidget {
                   children: [
                     AppItemWidget(app: app),
 
-                    CustomDatePicker(
-                      title: "Select Date",
-                      value: formState.date,
-                      isRequired: true,
-                      onChanged: (date) => bloc.add(ScheduleDateChanged(date)),
+                    if (formState.repeatType == RepeatType.once)
+                      CustomDatePicker(
+                        title: 'Select Date',
+                        value: formState.date,
+                        isRequired: true,
+                        onChanged: (date) =>
+                            bloc.add(ScheduleDateChanged(date)),
+                      ),
+
+                    // Repeat Type Selector
+                    RepeatSelectorWidget(
+                      selected: formState.repeatType,
+                      onChanged: (type) =>
+                          bloc.add(ScheduleRepeatTypeChanged(type)),
                     ),
+
+                    // Custom হলে Day Picker দেখাবে
+                    if (formState.repeatType == RepeatType.custom)
+                      DayPickerWidget(
+                        selectedDays: formState.selectedDays,
+                        onChanged: (days) =>
+                            bloc.add(ScheduleSelectedDaysChanged(days)),
+                      ),
 
                     CustomTimePicker(
                       title: "Select Time",
