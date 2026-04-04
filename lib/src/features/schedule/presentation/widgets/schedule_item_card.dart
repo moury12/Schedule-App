@@ -3,13 +3,13 @@ import '../../../../src_export.dart';
 
 class ScheduleItemCard extends StatelessWidget {
   final ScheduleModel schedule;
-  final VoidCallback onCancel;
+  final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   const ScheduleItemCard({
     super.key,
     required this.schedule,
-    required this.onCancel,
+    required this.onEdit,
     required this.onDelete,
   });
 
@@ -83,7 +83,7 @@ class ScheduleItemCard extends StatelessWidget {
 
           // Scheduling frequency
           CustomText(
-            "Once at ${DateFormat('h:mm a').format(schedule.scheduledTime)}",
+            "${schedule.repeatType.name} at ${DateFormat('h:mm a').format(schedule.scheduledTime)}",
             fontSize: 14,
             color: Colors.grey.shade600,
           ),
@@ -127,7 +127,7 @@ class ScheduleItemCard extends StatelessWidget {
             children: [
               _ActionButton(
                 label: "Edit",
-                onTap: onCancel,
+                onTap: onEdit,
                 color: Colors.blue.shade700,
               ),
 

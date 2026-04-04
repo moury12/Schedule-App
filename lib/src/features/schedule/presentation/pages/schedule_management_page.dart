@@ -113,8 +113,20 @@ class _ScheduleManagementPageState extends State<ScheduleManagementPage> {
                                   final schedule = schedules[index];
                                   return ScheduleItemCard(
                                     schedule: schedule,
-                                    onCancel: () =>
-                                        showCancelDialog(context, schedule.id),
+                                    onEdit: () async {
+                                      final app = await InstalledApps.getAppInfo(
+                                        schedule.packageName,
+                                      );
+                                      if (context.mounted) {
+                                        context.push(
+                                          RoutesPath.scheduleCreationPath,
+                                          extra: {
+                                            'app': app,
+                                            'schedule': schedule,
+                                          },
+                                        );
+                                      }
+                                    },
                                     onDelete: () =>
                                         showDeleteDialog(context, schedule.id),
                                   );

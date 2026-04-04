@@ -38,7 +38,7 @@ class ScheduleCreationBloc
         emit(ScheduleCreationError('Please select a future time', current));
         return;
       }
-      if (_repository.hasConflict(scheduledTime)) {
+      if (_repository.hasConflict(scheduledTime, excludeId: current.editingId)) {
         emit(
           ScheduleCreationError(
             'Conflict: Another schedule exists at this time',
@@ -58,8 +58,20 @@ class ScheduleCreationBloc
 
       emit(ScheduleCreating());
       try {
-        // Save এ repeatType ও selectedDays pass করো
-        final schedule = ScheduleModel.create(
+        final schedule = current.editingId != null
+            ? ScheduleModel(
+          id: current.editingId!,
+          alarmId: current.editingAlarmId!,
+          appName: event.app.name,
+          packageName: event.app.packageName,
+          scheduledTime: scheduledTime,
+          label: current.note,
+          isActive: true,
+          createdAt: DateTime.now(),
+          repeatType: current.repeatType,
+          selectedDays: current.selectedDays,
+        )
+            : ScheduleModel.create(
           appName: event.app.name,
           packageName: event.app.packageName,
           scheduledTime: scheduledTime,
@@ -96,6 +108,21 @@ class ScheduleCreationBloc
       final current = _currentInitial;
       if (current == null) return;
       _emitUpdated(emit, current.copyWith(selectedDays: event.selectedDays));
+    });
+
+    on<InitializeScheduleEdit>((event, emit) {
+      final schedule = event.schedule;
+      emit(
+        ScheduleCreationInitial(
+          date: schedule.scheduledTime,
+          time: TimeOfDay.fromDateTime(schedule.scheduledTime),
+          note: schedule.label,
+          repeatType: schedule.repeatType,
+          selectedDays: schedule.selectedDays,
+          editingId: schedule.id,
+          editingAlarmId: schedule.alarmId,
+        ),
+      );
     });
   }
 

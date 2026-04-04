@@ -23,6 +23,13 @@ class AppRouter {
           GoRoute(
             path: RoutesPath.scheduleCreationPath,
             builder: (context, state) {
+              if (state.extra is Map<String, dynamic>) {
+                final map = state.extra as Map<String, dynamic>;
+                return ScheduleCreationPage(
+                  app: map['app'] as AppInfo,
+                  schedule: map['schedule'] as ScheduleModel?,
+                );
+              }
               final AppInfo app = state.extra as AppInfo;
               return ScheduleCreationPage(app: app);
             },

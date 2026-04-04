@@ -31,3 +31,8 @@ class ScheduleSelectedDaysChanged extends ScheduleCreationEvent {
   final List<int> selectedDays;
   ScheduleSelectedDaysChanged(this.selectedDays);
 }
+
+class InitializeScheduleEdit extends ScheduleCreationEvent {
+  final ScheduleModel schedule;
+  InitializeScheduleEdit(this.schedule);
+}
