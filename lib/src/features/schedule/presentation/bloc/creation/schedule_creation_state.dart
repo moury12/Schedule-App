@@ -31,6 +31,7 @@ final class ScheduleCreationInitial extends ScheduleCreationState {
       selectedDays: selectedDays ?? this.selectedDays,
     );
   }
+  // schedule_creation_state.dart
 
   DateTime? get combinedDateTime {
     if (time == null) return null;
@@ -46,10 +47,44 @@ final class ScheduleCreationInitial extends ScheduleCreationState {
       );
     }
 
-    // Repeat এর ক্ষেত্রে আজকের date দিয়ে একটা DateTime বানাও
-    // alarmCallback নিজেই পরেরটা calculate করবে
+    // Repeat এর জন্য — প্রথম valid occurrence বের করো
+    return _firstOccurrence();
+  }
+
+  DateTime? _firstOccurrence() {
+    if (time == null) return null;
+
     final now = DateTime.now();
-    return DateTime(now.year, now.month, now.day, time!.hour, time!.minute);
+
+    // effective days বের করো
+    final days = switch (repeatType) {
+      RepeatType.daily => [1, 2, 3, 4, 5, 6, 7],
+      RepeatType.weekdays => [1, 2, 3, 4, 5],
+      RepeatType.weekends => [6, 7],
+      RepeatType.custom => selectedDays,
+      RepeatType.once => <int>[],
+    };
+
+    if (days.isEmpty) return null;
+
+    // আজকে থেকে শুরু করো — i=0 মানে আজকেই check করো
+    for (int i = 0; i <= 7; i++) {
+      final candidate = now.add(Duration(days: i));
+      final candidateAt = DateTime(
+        candidate.year,
+        candidate.month,
+        candidate.day,
+        time!.hour,
+        time!.minute,
+      );
+
+      // আজকের দিন valid এবং time এখনো পার হয়নি
+      if (days.contains(candidate.weekday) && candidateAt.isAfter(now)) {
+        return candidateAt;
+      }
+    }
+
+    return null;
   }
 }
 

@@ -61,6 +61,8 @@ class ScheduleRepository {
         label: schedule.label,
         isActive: false,
         createdAt: schedule.createdAt,
+        repeatType: schedule.repeatType,       // ✅ preserve
+        selectedDays: schedule.selectedDays,   // ✅ preserve
       ),
     );
   }

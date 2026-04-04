@@ -47,16 +47,17 @@ class ScheduleCreationBloc
         );
         return;
       }
+      // ✅ Validate custom days BEFORE emitting ScheduleCreating
+      if (current.repeatType == RepeatType.custom &&
+          current.selectedDays.isEmpty) {
+        emit(
+          ScheduleCreationError('Please select at least one day', current),
+        );
+        return;
+      }
+
       emit(ScheduleCreating());
       try {
-        if (current.repeatType == RepeatType.custom &&
-            current.selectedDays.isEmpty) {
-          emit(
-            ScheduleCreationError('Please select at least one day', current),
-          );
-          return;
-        }
-
         // Save এ repeatType ও selectedDays pass করো
         final schedule = ScheduleModel.create(
           appName: event.app.name,

@@ -50,6 +50,8 @@ class ScheduleModel {
     );
   }
 
+  // schedule_model.dart
+
   DateTime? nextOccurrence() {
     final now = DateTime.now();
     final time = scheduledTime;
@@ -66,6 +68,7 @@ class ScheduleModel {
           time.hour,
           time.minute,
         );
+        // আজকের time পার হলে কাল, না হলে আজ
         return todayAt.isAfter(now)
             ? todayAt
             : todayAt.add(const Duration(days: 1));
@@ -83,22 +86,24 @@ class ScheduleModel {
   }
 
   DateTime _nextDayIn(List<int> days, DateTime now, DateTime time) {
-    if (days.isEmpty)
-      return now.add(
-        const Duration(days: 1),
-      ); // jodi kono din select na hoy tahole next din e schedule hobe
-    for (int i = 1; i <= 7; i++) {
+    // i=0 থেকে শুরু — আজকেও check করো
+    for (int i = 0; i <= 7; i++) {
       final candidate = now.add(Duration(days: i));
-      if (days.contains(candidate.weekday)) {
-        return DateTime(
-          candidate.year,
-          candidate.month,
-          candidate.day,
-          time.hour,
-          time.minute,
-        );
+      final candidateAt = DateTime(
+        candidate.year,
+        candidate.month,
+        candidate.day,
+        time.hour,
+        time.minute,
+      );
+
+      // আজকের দিন valid এবং time এখনো future তে
+      if (days.contains(candidate.weekday) && candidateAt.isAfter(now)) {
+        return candidateAt;
       }
     }
+
+    // Fallback — পরের সপ্তাহে প্রথম valid day
     final fallback = now.add(const Duration(days: 7));
     return DateTime(
       fallback.year,
