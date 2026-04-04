@@ -56,7 +56,6 @@ final class ScheduleCreationInitial extends ScheduleCreationState {
 
     final now = DateTime.now();
 
-    // effective days বের করো
     final days = switch (repeatType) {
       RepeatType.daily => [1, 2, 3, 4, 5, 6, 7],
       RepeatType.weekdays => [1, 2, 3, 4, 5],
@@ -67,7 +66,6 @@ final class ScheduleCreationInitial extends ScheduleCreationState {
 
     if (days.isEmpty) return null;
 
-    // আজকে থেকে শুরু করো — i=0 মানে আজকেই check করো
     for (int i = 0; i <= 7; i++) {
       final candidate = now.add(Duration(days: i));
       final candidateAt = DateTime(
@@ -78,12 +76,23 @@ final class ScheduleCreationInitial extends ScheduleCreationState {
         time!.minute,
       );
 
-      // আজকের দিন valid এবং time এখনো পার হয়নি
-      if (days.contains(candidate.weekday) && candidateAt.isAfter(now)) {
-        return candidateAt;
+      if (days.contains(candidate.weekday)) {
+        // যদি সময়টি ভবিষ্যতের হয়
+        if (candidateAt.isAfter(now)) {
+          return candidateAt;
+        }
+
+        // যদি আজকেরই সময় হয় এবং মিনিট একই থাকে, কিন্তু কয়েক সেকেন্ড পার হয়ে গেছে
+        if (i == 0 &&
+            candidateAt.year == now.year &&
+            candidateAt.month == now.month &&
+            candidateAt.day == now.day &&
+            candidateAt.hour == now.hour &&
+            candidateAt.minute == now.minute) {
+          return now.add(const Duration(seconds: 5)); // ৫ সেকেন্ড পরে ফায়ার হবে
+        }
       }
     }
-
     return null;
   }
 }

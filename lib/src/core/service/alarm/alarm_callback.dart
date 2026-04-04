@@ -9,33 +9,23 @@ import '../../../src_export.dart';
 @pragma('vm:entry-point')
 void alarmCallback(int alarmId) async {
   try {
-    log('🔔 alarmCallback fired for alarmId=$alarmId', name: 'AlarmCallback');
-
-    // Background isolate এ Hive আলাদাভাবে init করতে হবে
     await Hive.initFlutter();
-
-    // Adapter already registered হলে skip করো (crash avoid)
     if (!Hive.isAdapterRegistered(0)) Hive.registerAdapter(ScheduleAdapter());
     if (!Hive.isAdapterRegistered(1)) Hive.registerAdapter(HistoryAdapter());
 
     final box = await Hive.openBox<ScheduleModel>(HiveBoxes.schedules);
 
-    // alarmId দিয়ে schedule খুঁজে বের করো
-    final scheduleOrNull = box.values.cast<ScheduleModel?>().firstWhere(
+    final schedule = box.values.cast<ScheduleModel?>().firstWhere(
       (s) => s?.alarmId == alarmId,
       orElse: () => null,
     );
 
-    if (scheduleOrNull == null) {
-      log('⚠️ No schedule found for alarmId=$alarmId', name: 'AlarmCallback');
-      return;
-    }
-    final schedule = scheduleOrNull;
-    log('✅ Found schedule: ${schedule.appName} (${schedule.packageName})', name: 'AlarmCallback');
+    if (schedule == null) return;
 
-    // App launch করো
+    // আইসোলেট পুরোপুরি ওয়েক-আপ হওয়ার জন্য ২ সেকেন্ড অপেক্ষা করুন
+    await Future.delayed(const Duration(seconds: 2));
+
     final launched = await InstalledApps.startApp(schedule.packageName);
-    log('🚀 App launched: $launched', name: 'AlarmCallback');
 
     // History save করো
     final historyBox = await Hive.openBox<HistoryModel>(HiveBoxes.history);
@@ -88,7 +78,10 @@ void alarmCallback(int alarmId) async {
           rescheduleOnReboot: true,
           allowWhileIdle: true,
         );
-        log('⏰ Rescheduled alarm $newAlarmId for $nextTime', name: 'AlarmCallback');
+        log(
+          '⏰ Rescheduled alarm $newAlarmId for $nextTime',
+          name: 'AlarmCallback',
+        );
       }
     }
   } catch (e, st) {
