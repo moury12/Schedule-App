@@ -8,12 +8,16 @@ final class ScheduleCreationInitial extends ScheduleCreationState {
   final String note;
   final RepeatType repeatType;
   final List<int> selectedDays;
+  final String? editingId;
+  final int? editingAlarmId;
   ScheduleCreationInitial({
     this.date,
     this.time,
     this.note = '',
     this.repeatType = RepeatType.once,
     this.selectedDays = const [],
+    this.editingId,
+    this.editingAlarmId,
   });
 
   ScheduleCreationInitial copyWith({
@@ -22,6 +26,8 @@ final class ScheduleCreationInitial extends ScheduleCreationState {
     String? note,
     RepeatType? repeatType,
     List<int>? selectedDays,
+    String? editingId,
+    int? editingAlarmId,
   }) {
     return ScheduleCreationInitial(
       date: date ?? this.date,
@@ -29,6 +35,8 @@ final class ScheduleCreationInitial extends ScheduleCreationState {
       note: note ?? this.note,
       repeatType: repeatType ?? this.repeatType,
       selectedDays: selectedDays ?? this.selectedDays,
+      editingId: editingId ?? this.editingId,
+      editingAlarmId: editingAlarmId ?? this.editingAlarmId,
     );
   }
   // schedule_creation_state.dart

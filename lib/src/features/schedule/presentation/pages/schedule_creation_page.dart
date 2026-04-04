@@ -1,15 +1,45 @@
 import '../../../../src_export.dart';
 
-class ScheduleCreationPage extends StatelessWidget {
+class ScheduleCreationPage extends StatefulWidget {
   final AppInfo app;
-  const ScheduleCreationPage({super.key, required this.app});
+  final ScheduleModel? schedule;
+  const ScheduleCreationPage({super.key, required this.app, this.schedule});
+
+  @override
+  State<ScheduleCreationPage> createState() => _ScheduleCreationPageState();
+}
+
+class _ScheduleCreationPageState extends State<ScheduleCreationPage> {
+  late TextEditingController _noteController;
+
+  @override
+  void initState() {
+    super.initState();
+    _noteController = TextEditingController(text: widget.schedule?.label ?? '');
+  }
+
+  @override
+  void dispose() {
+    _noteController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => sl<ScheduleCreationBloc>(),
+      create: (context) {
+        final bloc = sl<ScheduleCreationBloc>();
+        if (widget.schedule != null) {
+          bloc.add(InitializeScheduleEdit(widget.schedule!));
+        }
+        return bloc;
+      },
       child: Scaffold(
-        appBar: AppBar(title: const Text("Schedule Creation")),
+        appBar: AppBar(
+          title: Text(
+            widget.schedule != null ? "Edit Schedule" : "Schedule Creation",
+          ),
+        ),
         body: BlocConsumer<ScheduleCreationBloc, ScheduleCreationState>(
           listener: (context, state) {
             if (state is ScheduleCreated) {
@@ -36,7 +66,7 @@ class ScheduleCreationPage extends StatelessWidget {
                 child: Column(
                   spacing: 12,
                   children: [
-                    AppItemWidget(app: app),
+                    AppItemWidget(app: widget.app),
 
                     if (formState.repeatType == RepeatType.once)
                       CustomDatePicker(
@@ -73,6 +103,7 @@ class ScheduleCreationPage extends StatelessWidget {
                       title: "Note / Label",
                       hintText: "Add a note for this schedule",
                       maxLines: 3,
+                      textEditingController: _noteController,
                       onChanged: (note) => bloc.add(ScheduleNoteChanged(note)),
                     ),
                     space12H,
@@ -89,10 +120,16 @@ class ScheduleCreationPage extends StatelessWidget {
                         ),
                         Expanded(
                           child: CustomButton(
-                            text: isLoading ? "Creating..." : "Save Schedule",
+                            text: isLoading
+                                ? (widget.schedule != null
+                                    ? "Updating..."
+                                    : "Creating...")
+                                : (widget.schedule != null
+                                    ? "Update Schedule"
+                                    : "Save Schedule"),
                             onPressed: isLoading
                                 ? () {}
-                                : () => bloc.add(SaveSchedule(app)),
+                                : () => bloc.add(SaveSchedule(widget.app)),
                           ),
                         ),
                       ],

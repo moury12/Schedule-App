@@ -7,10 +7,11 @@ class ScheduleRepository {
   Box<ScheduleModel> get _scheduleBox =>
       Hive.box<ScheduleModel>(HiveBoxes.schedules);
 
-  bool hasConflict(DateTime scheduledTime) {
+  bool hasConflict(DateTime scheduledTime, {String? excludeId}) {
     return _scheduleBox.values.any(
       (s) =>
           s.isActive &&
+          s.id != excludeId &&
           s.scheduledTime.year == scheduledTime.year &&
           s.scheduledTime.month == scheduledTime.month &&
           s.scheduledTime.day == scheduledTime.day &&
