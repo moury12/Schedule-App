@@ -10,8 +10,14 @@ import '../../../src_export.dart';
 void alarmCallback(int alarmId) async {
   try {
     await Hive.initFlutter();
-    if (!Hive.isAdapterRegistered(0)) Hive.registerAdapter(ScheduleAdapter());
-    if (!Hive.isAdapterRegistered(1)) Hive.registerAdapter(HistoryAdapter());
+
+    // ✅ আগে check করো, registered না থাকলেই register করো
+    if (!Hive.isAdapterRegistered(0)) {
+      Hive.registerAdapter(ScheduleAdapter());
+    }
+    if (!Hive.isAdapterRegistered(1)) {
+      Hive.registerAdapter(HistoryAdapter());
+    }
 
     final box = await Hive.openBox<ScheduleModel>(HiveBoxes.schedules);
 
@@ -20,14 +26,16 @@ void alarmCallback(int alarmId) async {
       orElse: () => null,
     );
 
-    if (schedule == null) return;
+    if (schedule == null) {
+      log('⚠️ Schedule not found for alarmId: $alarmId', name: 'AlarmCallback');
+      return;
+    }
 
-    // আইসোলেট পুরোপুরি ওয়েক-আপ হওয়ার জন্য ২ সেকেন্ড অপেক্ষা করুন
-    await Future.delayed(const Duration(seconds: 2));
-
+    // ✅ সরাসরি launch — কোনো delay নেই
     final launched = await InstalledApps.startApp(schedule.packageName);
+    log('🚀 Launch: $launched for ${schedule.appName}', name: 'AlarmCallback');
 
-    // History save করো
+    // ✅ History save
     final historyBox = await Hive.openBox<HistoryModel>(HiveBoxes.history);
     if (launched ?? false) {
       historyBox.add(
@@ -50,10 +58,11 @@ void alarmCallback(int alarmId) async {
       );
     }
 
-    // Repeating schedule হলে next occurrence schedule করো
+    // ✅ Repeat হলে next alarm set করো
     if (schedule.repeatType != RepeatType.once) {
       final nextTime = schedule.nextOccurrence();
-      log('⏭️ Next occurrence: $nextTime', name: 'AlarmCallback');
+      log('⏭️ Next: $nextTime', name: 'AlarmCallback');
+
       if (nextTime != null) {
         final newAlarmId = DateTime.now().millisecondsSinceEpoch % 100000;
         final updatedSchedule = ScheduleModel(
@@ -68,6 +77,7 @@ void alarmCallback(int alarmId) async {
           repeatType: schedule.repeatType,
           selectedDays: schedule.selectedDays,
         );
+
         await box.put(schedule.id, updatedSchedule);
         await AndroidAlarmManager.oneShotAt(
           nextTime,
@@ -78,13 +88,10 @@ void alarmCallback(int alarmId) async {
           rescheduleOnReboot: true,
           allowWhileIdle: true,
         );
-        log(
-          '⏰ Rescheduled alarm $newAlarmId for $nextTime',
-          name: 'AlarmCallback',
-        );
+        log('⏰ Rescheduled: $newAlarmId for $nextTime', name: 'AlarmCallback');
       }
     }
   } catch (e, st) {
-    log('❌ alarmCallback ERROR: $e\n$st', name: 'AlarmCallback');
+    log('❌ ERROR: $e\n$st', name: 'AlarmCallback');
   }
 }
