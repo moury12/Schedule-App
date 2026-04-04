@@ -11,7 +11,6 @@ void alarmCallback(int alarmId) async {
   try {
     await Hive.initFlutter();
 
-    // ✅ আগে check করো, registered না থাকলেই register করো
     if (!Hive.isAdapterRegistered(0)) {
       Hive.registerAdapter(ScheduleAdapter());
     }
@@ -31,11 +30,9 @@ void alarmCallback(int alarmId) async {
       return;
     }
 
-    // ✅ সরাসরি launch — কোনো delay নেই
     final launched = await InstalledApps.startApp(schedule.packageName);
     log('🚀 Launch: $launched for ${schedule.appName}', name: 'AlarmCallback');
 
-    // ✅ History save
     final historyBox = await Hive.openBox<HistoryModel>(HiveBoxes.history);
     if (launched ?? false) {
       historyBox.add(
@@ -58,7 +55,6 @@ void alarmCallback(int alarmId) async {
       );
     }
 
-    // ✅ Repeat হলে next alarm set করো
     if (schedule.repeatType != RepeatType.once) {
       final nextTime = schedule.nextOccurrence();
       log('⏭️ Next: $nextTime', name: 'AlarmCallback');
